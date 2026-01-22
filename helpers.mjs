@@ -1,4 +1,5 @@
 import xml2js from "xml2js";
+import { saveCapacity } from "./db.mjs";
 
 export const xmlParser = (text) => {
   xml2js.parseString(text, (err, result) => {
@@ -45,5 +46,6 @@ export const xmlParser = (text) => {
     }));
 
     console.log({ timestamp, tankStatuses });
+    saveCapacity(tankStatuses).then((res) => console.log(res));
   });
 };
