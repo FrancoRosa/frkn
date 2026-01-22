@@ -3,9 +3,7 @@ import { url, anon } from "./credentials.mjs";
 import settings from "./settings.json" with { type: "json" };
 const supabase = createClient(url, anon, { auth: { persistSession: false } });
 
-console.log("... fetching products");
 const { data: products } = await supabase.from("products").select("id,name");
-console.log("products:", products.length);
 export const saveCapacity = async (statuses, location_id = settings.id) => {
   console.log("... saving capacity to cloud");
   // {
@@ -31,13 +29,12 @@ export const saveCapacity = async (statuses, location_id = settings.id) => {
       volume: parseInt(s.grossProductVolume),
       tc_volume: parseInt(s.netProductVolume),
       ullage: parseInt(s.ullageVolume),
-      height: s.waterLevel,
+      height: s.productLevel * 1000,
       water: s.waterVolume,
       temp: s.temperature,
       capacity: parseInt(s.capacity),
     };
   });
-  console.log(payload);
   updateLatest(payload);
 };
 

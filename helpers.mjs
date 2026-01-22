@@ -46,6 +46,6 @@ export const xmlParser = (text) => {
     }));
 
     console.log({ timestamp, tankStatuses });
-    saveCapacity(tankStatuses).then((res) => console.log(res));
+    saveCapacity(tankStatuses);
   });
 };
