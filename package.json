@@ -1,0 +1,17 @@
+{
+  "name": "fuel-price-fetcher",
+  "version": "1.0.0",
+  "description": "A Node.js script to fetch fuel prices from a local URL every 60 seconds",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "cheerio": "^1.1.2",
+    "puppeteer": "^24.35.0",
+    "xml2js": "^0.6.2"
+  }
+}
