@@ -1,6 +1,6 @@
 {
   "id": 56,
   "process_name": "dips",
-  "email_time": ["22:15:00"],
+  "email_time": ["23:59:30"],
   "endpoint": "http://172.16.1.91/2407678/tank_status.html"
 }

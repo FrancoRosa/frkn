@@ -33,7 +33,7 @@ export const xmlParser = (text, email = false) => {
       tankId: tank.$.TANK_ID,
       name: tankNames[id],
       capacity: maxVolumes.find((m) => m.id === tank.$.TANK_ID).maxVolume,
-      productLevel: parseFloat(tank.$.PRODUCT_LEVEL),
+      productLevel: parseFloat(tank.$.PRODUCT_LEVEL) * 1000,
       grossProductVolume: parseFloat(tank.$.GROSS_PRODUCT_VOLUME),
       netProductVolume: parseFloat(tank.$.NET_PRODUCT_VOLUME),
       ullageVolume: parseFloat(tank.$.ULLAGE_VOLUME),

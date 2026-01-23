@@ -5,21 +5,17 @@ const supabase = createClient(url, anon, { auth: { persistSession: false } });
 
 const { data: products } = await supabase.from("products").select("id,name");
 
-const camelCaseToTitle = (str) => {
-  return str.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
-};
-
 const renderTankStatusesTable = (data) => {
   const newData = [];
   data.tankStatuses.forEach((tank) => {
     newData.push({
       id: tank.tankId,
-      product: tank.name,
-      productLevel: parseFloat(tank.productLevel).toFixed(1),
-      grossVolume: parseFloat(tank.grossProductVolume).toFixed(1),
-      netVolume: parseFloat(tank.netProductVolume).toFixed(1),
-      ullageVolume: parseFloat(tank.ullageVolume).toFixed(1),
-      temperature: parseFloat(tank.temperature).toFixed(1),
+      Product: tank.name,
+      "Product Level(mm)": parseFloat(tank.productLevel).toFixed(1),
+      "Fuel Volume": parseFloat(tank.grossProductVolume).toFixed(1),
+      "TC Volume": parseFloat(tank.netProductVolume).toFixed(1),
+      "Ullage Volume": parseFloat(tank.ullageVolume).toFixed(1),
+      Temperature: parseFloat(tank.temperature).toFixed(1),
     });
   });
 
@@ -30,13 +26,13 @@ const renderTankStatusesTable = (data) => {
   const thead = `
     <thead>
       <tr>
-        ${headers.map((h) => `<th>${camelCaseToTitle(h)}</th>`).join("")}
+        ${headers.map((h) => `<th>${h}</th>`).join("")}
       </tr>
     </thead>
   `;
 
   const tbody = `
-    <tbody>
+    <tbody style="text-align: right;">
       ${newData
         .map(
           (tank) => `
@@ -51,9 +47,9 @@ const renderTankStatusesTable = (data) => {
 
   return `
     <table border="1" cellpadding="6" cellspacing="0" style="font-family: monospace;">
-      <caption><strong>Tank Statuses — ${data.timestamp}</strong></caption>
-      ${thead}
-      ${tbody}
+    ${thead}
+    ${tbody}
+    <caption style="text-align:right;"><strong>${data.timestamp.replace("T", "   ")}</strong></caption>
     </table>
   `;
 };
