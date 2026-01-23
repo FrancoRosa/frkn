@@ -35,13 +35,14 @@ setInterval(() => {
   const now = new Date();
   const time = now.toLocaleTimeString();
   const timestamp = parseInt(now.getTime() / 1000);
-
-  if (settings.email_time.join(" ").includes(time)) {
+  const triggerEmail = settings.email_time.join(" ").includes(time);
+  const triggerPoll = timestamp % POLL_FREC === 0;
+  if (triggerEmail) {
     console.log(now.toLocaleString("sv"), "... email");
     fetchTanks(true);
   }
 
-  if (timestamp % POLL_FREC === 0) {
+  if (!triggerEmail && triggerPoll) {
     console.log(now.toLocaleString("sv"), "... poll");
     fetchTanks();
   }
