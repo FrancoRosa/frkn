@@ -4,6 +4,60 @@ import settings from "./settings.json" with { type: "json" };
 const supabase = createClient(url, anon, { auth: { persistSession: false } });
 
 const { data: products } = await supabase.from("products").select("id,name");
+
+const camelCaseToTitle = (str) => {
+  return str.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+};
+
+const renderTankStatusesTable = (data) => {
+  const newData = [];
+  data.tankStatuses.forEach((tank) => {
+    newData.push({
+      id: tank.tankId,
+      product: tank.name,
+      productLevel: parseFloat(tank.productLevel).toFixed(1),
+      grossVolume: parseFloat(tank.grossProductVolume).toFixed(1),
+      netVolume: parseFloat(tank.netProductVolume).toFixed(1),
+      ullageVolume: parseFloat(tank.ullageVolume).toFixed(1),
+      temperature: parseFloat(tank.temperature).toFixed(1),
+    });
+  });
+
+  if (!newData?.length) return "<p>No data available</p>";
+
+  const headers = Object.keys(newData[0]);
+
+  const thead = `
+    <thead>
+      <tr>
+        ${headers.map((h) => `<th>${camelCaseToTitle(h)}</th>`).join("")}
+      </tr>
+    </thead>
+  `;
+
+  const tbody = `
+    <tbody>
+      ${newData
+        .map(
+          (tank) => `
+        <tr>
+          ${headers.map((h) => `<td>${tank[h]}</td>`).join("")}
+        </tr>
+      `,
+        )
+        .join("")}
+    </tbody>
+  `;
+
+  return `
+    <table border="1" cellpadding="6" cellspacing="0" style="font-family: monospace;">
+      <caption><strong>Tank Statuses — ${data.timestamp}</strong></caption>
+      ${thead}
+      ${tbody}
+    </table>
+  `;
+};
+
 export const saveCapacity = async (statuses, location_id = settings.id) => {
   console.log("... saving capacity to cloud");
   // {
@@ -36,6 +90,22 @@ export const saveCapacity = async (statuses, location_id = settings.id) => {
     };
   });
   updateLatest(payload);
+};
+
+export const saveEmail = async (data, location_id = settings.id) => {
+  console.log("... saving emails to cloud");
+  const payload = {
+    location_id,
+    email_data: renderTankStatusesTable(data),
+  };
+  insertEmail(payload);
+};
+
+const insertEmail = async (payload) => {
+  const { data, error } = await supabase.from("dips_emails").insert(payload);
+  if (error) {
+    console.error(error);
+  }
 };
 
 const updateLatest = async (payload) => {

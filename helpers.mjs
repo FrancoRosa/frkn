@@ -1,7 +1,7 @@
 import xml2js from "xml2js";
-import { saveCapacity } from "./db.mjs";
+import { saveCapacity, saveEmail } from "./db.mjs";
 
-export const xmlParser = (text) => {
+export const xmlParser = (text, email = false) => {
   xml2js.parseString(text, (err, result) => {
     if (err) {
       console.error(err);
@@ -33,19 +33,23 @@ export const xmlParser = (text) => {
       tankId: tank.$.TANK_ID,
       name: tankNames[id],
       capacity: maxVolumes.find((m) => m.id === tank.$.TANK_ID).maxVolume,
-      waterLevel: parseFloat(tank.$.WATER_LEVEL),
       productLevel: parseFloat(tank.$.PRODUCT_LEVEL),
-      temperature: parseFloat(tank.$.TEMPERATURE),
       grossProductVolume: parseFloat(tank.$.GROSS_PRODUCT_VOLUME),
       netProductVolume: parseFloat(tank.$.NET_PRODUCT_VOLUME),
-      waterVolume: parseFloat(tank.$.WATER_VOLUME),
       ullageVolume: parseFloat(tank.$.ULLAGE_VOLUME),
+      waterLevel: parseFloat(tank.$.WATER_LEVEL),
+      waterVolume: parseFloat(tank.$.WATER_VOLUME),
+      temperature: parseFloat(tank.$.TEMPERATURE),
       activeDelivery: tank.$.ACTIVE_DELIVERY === "true",
       activeAlarms: tank.$.ACTIVE_ALARMS === "true",
       activeStaticLeakTest: tank.$.ACTIVE_STATIC_LEAK_TEST === "true",
     }));
 
     console.log({ timestamp, tankStatuses });
-    saveCapacity(tankStatuses);
+    if (email) {
+      saveEmail({ timestamp, tankStatuses });
+    } else {
+      saveCapacity(tankStatuses);
+    }
   });
 };
